@@ -1,0 +1,71 @@
+{
+  "description": "A single skill parameter with type and validation rules.",
+  "properties": {
+    "type": {
+      "enum": [
+        "number",
+        "integer",
+        "string",
+        "boolean"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "required": {
+      "default": false,
+      "title": "Required",
+      "type": "boolean"
+    },
+    "default": {
+      "default": null,
+      "title": "Default"
+    },
+    "minimum": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Minimum"
+    },
+    "maximum": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Maximum"
+    },
+    "allowed_values": {
+      "anyOf": [
+        {
+          "items": {},
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Allowed Values"
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "title": "ParameterSpec",
+  "type": "object"
+}

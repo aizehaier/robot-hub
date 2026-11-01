@@ -1,0 +1,332 @@
+{
+  "$defs": {
+    "ConnectionStatus": {
+      "description": "Live connection state of a device, reported in ``SystemStatus``.",
+      "enum": [
+        "connected",
+        "disconnected",
+        "fault"
+      ],
+      "title": "ConnectionStatus",
+      "type": "string"
+    },
+    "ErrorCode": {
+      "enum": [
+        0,
+        1001,
+        1002,
+        1003,
+        1004,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        3001,
+        3002,
+        3003,
+        3004,
+        3005,
+        3006,
+        4001,
+        4002,
+        4003,
+        4004,
+        4005,
+        5001
+      ],
+      "title": "ErrorCode",
+      "type": "integer"
+    },
+    "ErrorDetail": {
+      "description": "A single error or warning occurrence attached to telemetry or a result.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "timestamp_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp Ms"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "ErrorDetail",
+      "type": "object"
+    },
+    "ImuState": {
+      "properties": {
+        "acceleration": {
+          "$ref": "#/$defs/Vector3"
+        },
+        "angular_velocity": {
+          "$ref": "#/$defs/Vector3"
+        },
+        "orientation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quaternion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "acceleration",
+        "angular_velocity"
+      ],
+      "title": "ImuState",
+      "type": "object"
+    },
+    "JointState": {
+      "description": "Runtime state of a single joint in a telemetry frame.",
+      "properties": {
+        "joint_id": {
+          "title": "Joint Id",
+          "type": "string"
+        },
+        "target_position": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Position"
+        },
+        "actual_position": {
+          "title": "Actual Position",
+          "type": "number"
+        },
+        "velocity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Velocity"
+        },
+        "effort": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effort"
+        },
+        "unit": {
+          "const": "rad",
+          "default": "rad",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "joint_id",
+        "actual_position"
+      ],
+      "title": "JointState",
+      "type": "object"
+    },
+    "Quaternion": {
+      "description": "Unitless rotation, scalar-first convention (w, x, y, z).",
+      "properties": {
+        "w": {
+          "title": "W",
+          "type": "number"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "w",
+        "x",
+        "y",
+        "z"
+      ],
+      "title": "Quaternion",
+      "type": "object"
+    },
+    "SafetyState": {
+      "enum": [
+        "ready",
+        "running",
+        "soft_stop",
+        "e_stop",
+        "fault"
+      ],
+      "title": "SafetyState",
+      "type": "string"
+    },
+    "SystemStatus": {
+      "properties": {
+        "connection": {
+          "$ref": "#/$defs/ConnectionStatus",
+          "default": "disconnected"
+        },
+        "safety_state": {
+          "$ref": "#/$defs/SafetyState",
+          "default": "ready"
+        },
+        "control_frequency": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control Frequency"
+        },
+        "latency_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency Ms"
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/ErrorDetail"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/ErrorDetail"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "SystemStatus",
+      "type": "object"
+    },
+    "Vector3": {
+      "description": "A three-component quantity with an explicit unit.",
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "unit"
+      ],
+      "title": "Vector3",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "robot_id": {
+      "title": "Robot Id",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "timestamp_ms": {
+      "title": "Timestamp Ms",
+      "type": "integer"
+    },
+    "joint_states": {
+      "items": {
+        "$ref": "#/$defs/JointState"
+      },
+      "title": "Joint States",
+      "type": "array"
+    },
+    "imu": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ImuState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "system_status": {
+      "$ref": "#/$defs/SystemStatus"
+    }
+  },
+  "required": [
+    "robot_id",
+    "seq",
+    "timestamp_ms"
+  ],
+  "title": "TelemetryFrame",
+  "type": "object"
+}

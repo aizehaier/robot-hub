@@ -1,0 +1,168 @@
+{
+  "$defs": {
+    "ExecutionMode": {
+      "description": "Whether the skill moves the robot (affects per-robot concurrency).",
+      "enum": [
+        "motion",
+        "readonly"
+      ],
+      "title": "ExecutionMode",
+      "type": "string"
+    },
+    "ParameterSpec": {
+      "description": "A single skill parameter with type and validation rules.",
+      "properties": {
+        "type": {
+          "enum": [
+            "number",
+            "integer",
+            "string",
+            "boolean"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "default": {
+          "default": null,
+          "title": "Default"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "allowed_values": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allowed Values"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "ParameterSpec",
+      "type": "object"
+    },
+    "SafetyRequirements": {
+      "description": "Safety preconditions a skill declares.\n\nKept minimal on purpose: the manifest only declares the *minimum* it needs\nand must not contain unverified safety promises.",
+      "properties": {
+        "requires_ready": {
+          "default": true,
+          "title": "Requires Ready",
+          "type": "boolean"
+        }
+      },
+      "title": "SafetyRequirements",
+      "type": "object"
+    },
+    "StopPolicy": {
+      "enum": [
+        "immediate",
+        "graceful"
+      ],
+      "title": "StopPolicy",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "skill_id": {
+      "title": "Skill Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "required_capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Capabilities",
+      "type": "array"
+    },
+    "supported_device_types": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Supported Device Types",
+      "type": "array"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ParameterSpec"
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "safety_requirements": {
+      "$ref": "#/$defs/SafetyRequirements"
+    },
+    "timeout_ms": {
+      "default": 5000,
+      "exclusiveMinimum": 0,
+      "title": "Timeout Ms",
+      "type": "integer"
+    },
+    "execution_mode": {
+      "$ref": "#/$defs/ExecutionMode",
+      "default": "motion"
+    },
+    "stop_policy": {
+      "$ref": "#/$defs/StopPolicy",
+      "default": "immediate"
+    }
+  },
+  "required": [
+    "skill_id",
+    "name",
+    "version"
+  ],
+  "title": "SkillManifest",
+  "type": "object"
+}

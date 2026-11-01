@@ -1,0 +1,61 @@
+{
+  "description": "Runtime state of a single joint in a telemetry frame.",
+  "properties": {
+    "joint_id": {
+      "title": "Joint Id",
+      "type": "string"
+    },
+    "target_position": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Position"
+    },
+    "actual_position": {
+      "title": "Actual Position",
+      "type": "number"
+    },
+    "velocity": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Velocity"
+    },
+    "effort": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Effort"
+    },
+    "unit": {
+      "const": "rad",
+      "default": "rad",
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "joint_id",
+    "actual_position"
+  ],
+  "title": "JointState",
+  "type": "object"
+}

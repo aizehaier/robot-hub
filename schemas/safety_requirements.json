@@ -1,0 +1,12 @@
+{
+  "description": "Safety preconditions a skill declares.\n\nKept minimal on purpose: the manifest only declares the *minimum* it needs\nand must not contain unverified safety promises.",
+  "properties": {
+    "requires_ready": {
+      "default": true,
+      "title": "Requires Ready",
+      "type": "boolean"
+    }
+  },
+  "title": "SafetyRequirements",
+  "type": "object"
+}

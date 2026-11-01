@@ -1,0 +1,57 @@
+{
+  "description": "Static specification of a single joint, supplied by the device.",
+  "properties": {
+    "joint_id": {
+      "title": "Joint Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "type": {
+      "default": "revolute",
+      "enum": [
+        "revolute",
+        "prismatic",
+        "continuous"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "unit": {
+      "const": "rad",
+      "default": "rad",
+      "title": "Unit",
+      "type": "string"
+    },
+    "position_limit_min": {
+      "title": "Position Limit Min",
+      "type": "number"
+    },
+    "position_limit_max": {
+      "title": "Position Limit Max",
+      "type": "number"
+    },
+    "velocity_limit": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Velocity Limit"
+    }
+  },
+  "required": [
+    "joint_id",
+    "name",
+    "position_limit_min",
+    "position_limit_max"
+  ],
+  "title": "JointSpec",
+  "type": "object"
+}

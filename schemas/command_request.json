@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "JointTarget": {
+      "description": "A single commanded joint position (radians).",
+      "properties": {
+        "joint_id": {
+          "title": "Joint Id",
+          "type": "string"
+        },
+        "position": {
+          "title": "Position",
+          "type": "number"
+        },
+        "velocity": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Velocity"
+        }
+      },
+      "required": [
+        "joint_id",
+        "position"
+      ],
+      "title": "JointTarget",
+      "type": "object"
+    },
+    "SetJointTargetsCommand": {
+      "properties": {
+        "targets": {
+          "items": {
+            "$ref": "#/$defs/JointTarget"
+          },
+          "minItems": 1,
+          "title": "Targets",
+          "type": "array"
+        },
+        "timeout_ms": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout Ms"
+        }
+      },
+      "required": [
+        "targets"
+      ],
+      "title": "SetJointTargetsCommand",
+      "type": "object"
+    },
+    "StopCommand": {
+      "description": "A request to stop, carrying which stop behaviour was invoked.",
+      "properties": {
+        "stop_type": {
+          "$ref": "#/$defs/StopType"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "stop_type"
+      ],
+      "title": "StopCommand",
+      "type": "object"
+    },
+    "StopType": {
+      "enum": [
+        "stop_skill",
+        "software_stop",
+        "emergency_stop"
+      ],
+      "title": "StopType",
+      "type": "string"
+    }
+  },
+  "description": "A control request. ``command`` is a union; the wire protocol adds an\nexplicit ``type`` discriminator when the Gateway serializes commands.",
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "robot_id": {
+      "title": "Robot Id",
+      "type": "string"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Session Id"
+    },
+    "command": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SetJointTargetsCommand"
+        },
+        {
+          "$ref": "#/$defs/StopCommand"
+        }
+      ],
+      "title": "Command"
+    },
+    "timestamp_ms": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timestamp Ms"
+    }
+  },
+  "required": [
+    "request_id",
+    "robot_id",
+    "command"
+  ],
+  "title": "CommandRequest",
+  "type": "object"
+}

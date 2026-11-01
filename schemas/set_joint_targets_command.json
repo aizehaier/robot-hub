@@ -1,0 +1,64 @@
+{
+  "$defs": {
+    "JointTarget": {
+      "description": "A single commanded joint position (radians).",
+      "properties": {
+        "joint_id": {
+          "title": "Joint Id",
+          "type": "string"
+        },
+        "position": {
+          "title": "Position",
+          "type": "number"
+        },
+        "velocity": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Velocity"
+        }
+      },
+      "required": [
+        "joint_id",
+        "position"
+      ],
+      "title": "JointTarget",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "targets": {
+      "items": {
+        "$ref": "#/$defs/JointTarget"
+      },
+      "minItems": 1,
+      "title": "Targets",
+      "type": "array"
+    },
+    "timeout_ms": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timeout Ms"
+    }
+  },
+  "required": [
+    "targets"
+  ],
+  "title": "SetJointTargetsCommand",
+  "type": "object"
+}

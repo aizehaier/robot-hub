@@ -1,0 +1,93 @@
+{
+  "$defs": {
+    "Capability": {
+      "description": "A named thing a robot can do, with optional version and parameters.\n\nExamples: ``joint_control``, ``imu_read``, ``stand``. Skills declare the\ncapabilities they require; the platform checks them before execution.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Capability",
+      "type": "object"
+    }
+  },
+  "description": "Static identity and capabilities of a robot, reported on registration.\n\n``joint_specs`` (per-joint limits) are NOT part of ``DeviceInfo``; they are\nsupplied separately as device configuration (see\n:mod:`robot_hub.core.joint`) because limits must come from the device and\nmust not have core-side defaults.",
+  "properties": {
+    "robot_id": {
+      "title": "Robot Id",
+      "type": "string"
+    },
+    "robot_name": {
+      "title": "Robot Name",
+      "type": "string"
+    },
+    "robot_type": {
+      "title": "Robot Type",
+      "type": "string"
+    },
+    "manufacturer": {
+      "default": "Robot Hub",
+      "title": "Manufacturer",
+      "type": "string"
+    },
+    "firmware_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Firmware Version"
+    },
+    "control_frequency": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Control Frequency"
+    },
+    "capabilities": {
+      "items": {
+        "$ref": "#/$defs/Capability"
+      },
+      "title": "Capabilities",
+      "type": "array"
+    }
+  },
+  "required": [
+    "robot_id",
+    "robot_name",
+    "robot_type"
+  ],
+  "title": "DeviceInfo",
+  "type": "object"
+}

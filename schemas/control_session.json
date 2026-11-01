@@ -1,0 +1,48 @@
+{
+  "$defs": {
+    "SessionState": {
+      "enum": [
+        "idle",
+        "active",
+        "closed"
+      ],
+      "title": "SessionState",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "robot_id": {
+      "title": "Robot Id",
+      "type": "string"
+    },
+    "client_id": {
+      "title": "Client Id",
+      "type": "string"
+    },
+    "created_at_ms": {
+      "title": "Created At Ms",
+      "type": "integer"
+    },
+    "last_active_ms": {
+      "title": "Last Active Ms",
+      "type": "integer"
+    },
+    "state": {
+      "$ref": "#/$defs/SessionState",
+      "default": "idle"
+    }
+  },
+  "required": [
+    "session_id",
+    "robot_id",
+    "client_id",
+    "created_at_ms",
+    "last_active_ms"
+  ],
+  "title": "ControlSession",
+  "type": "object"
+}

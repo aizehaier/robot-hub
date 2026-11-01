@@ -1,0 +1,68 @@
+{
+  "$defs": {
+    "ErrorCode": {
+      "enum": [
+        0,
+        1001,
+        1002,
+        1003,
+        1004,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        3001,
+        3002,
+        3003,
+        3004,
+        3005,
+        3006,
+        4001,
+        4002,
+        4003,
+        4004,
+        4005,
+        5001
+      ],
+      "title": "ErrorCode",
+      "type": "integer"
+    }
+  },
+  "description": "A single error or warning occurrence attached to telemetry or a result.",
+  "properties": {
+    "code": {
+      "$ref": "#/$defs/ErrorCode"
+    },
+    "message": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Message"
+    },
+    "timestamp_ms": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timestamp Ms"
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "title": "ErrorDetail",
+  "type": "object"
+}

@@ -1,0 +1,29 @@
+{
+  "description": "A three-component quantity with an explicit unit.",
+  "properties": {
+    "x": {
+      "title": "X",
+      "type": "number"
+    },
+    "y": {
+      "title": "Y",
+      "type": "number"
+    },
+    "z": {
+      "title": "Z",
+      "type": "number"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "x",
+    "y",
+    "z",
+    "unit"
+  ],
+  "title": "Vector3",
+  "type": "object"
+}

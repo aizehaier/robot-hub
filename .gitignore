@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# uv
+.uv/
+
+# Node (future web)
+node_modules/
+apps/web/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs and test artifacts
+*.log
+artifacts/
+
+# Local sensitive config
+.env
+.env.*

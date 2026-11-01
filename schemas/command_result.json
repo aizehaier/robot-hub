@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "CommandStatus": {
+      "enum": [
+        "accepted",
+        "rejected",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "title": "CommandStatus",
+      "type": "string"
+    },
+    "ErrorCode": {
+      "enum": [
+        0,
+        1001,
+        1002,
+        1003,
+        1004,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        3001,
+        3002,
+        3003,
+        3004,
+        3005,
+        3006,
+        4001,
+        4002,
+        4003,
+        4004,
+        4005,
+        5001
+      ],
+      "title": "ErrorCode",
+      "type": "integer"
+    }
+  },
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/CommandStatus"
+    },
+    "error_code": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "message": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Message"
+    },
+    "timestamp_ms": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timestamp Ms"
+    }
+  },
+  "required": [
+    "request_id",
+    "status"
+  ],
+  "title": "CommandResult",
+  "type": "object"
+}

@@ -1,0 +1,36 @@
+{
+  "$defs": {
+    "StopType": {
+      "enum": [
+        "stop_skill",
+        "software_stop",
+        "emergency_stop"
+      ],
+      "title": "StopType",
+      "type": "string"
+    }
+  },
+  "description": "A request to stop, carrying which stop behaviour was invoked.",
+  "properties": {
+    "stop_type": {
+      "$ref": "#/$defs/StopType"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    }
+  },
+  "required": [
+    "stop_type"
+  ],
+  "title": "StopCommand",
+  "type": "object"
+}

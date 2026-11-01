@@ -1,0 +1,141 @@
+{
+  "$defs": {
+    "ConnectionStatus": {
+      "description": "Live connection state of a device, reported in ``SystemStatus``.",
+      "enum": [
+        "connected",
+        "disconnected",
+        "fault"
+      ],
+      "title": "ConnectionStatus",
+      "type": "string"
+    },
+    "ErrorCode": {
+      "enum": [
+        0,
+        1001,
+        1002,
+        1003,
+        1004,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        3001,
+        3002,
+        3003,
+        3004,
+        3005,
+        3006,
+        4001,
+        4002,
+        4003,
+        4004,
+        4005,
+        5001
+      ],
+      "title": "ErrorCode",
+      "type": "integer"
+    },
+    "ErrorDetail": {
+      "description": "A single error or warning occurrence attached to telemetry or a result.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "timestamp_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp Ms"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "ErrorDetail",
+      "type": "object"
+    },
+    "SafetyState": {
+      "enum": [
+        "ready",
+        "running",
+        "soft_stop",
+        "e_stop",
+        "fault"
+      ],
+      "title": "SafetyState",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "connection": {
+      "$ref": "#/$defs/ConnectionStatus",
+      "default": "disconnected"
+    },
+    "safety_state": {
+      "$ref": "#/$defs/SafetyState",
+      "default": "ready"
+    },
+    "control_frequency": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Control Frequency"
+    },
+    "latency_ms": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latency Ms"
+    },
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/ErrorDetail"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/ErrorDetail"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "title": "SystemStatus",
+  "type": "object"
+}
