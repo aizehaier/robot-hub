@@ -15,6 +15,11 @@ dependencies = [
 [project.scripts]
 robot-hub = "robot_hub.cli.main:main"
 
+[project.optional-dependencies]
+playground = [
+    "mujoco>=4.2.0",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8",

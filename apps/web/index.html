@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Hub · 运动测试场</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#e6eff6;font:14px system-ui}
+header,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:18px 4%;border-bottom:1px solid #344153}strong{font-size:21px}em{font-style:normal;color:#58e2c3}
+main{margin:3vh auto;width:92%;display:grid;grid-template-columns: minmax(0,1fr) 300px;gap:18px}
+section,aside{background:#192330;border:1px solid #324150;border-radius:16px;overflow:hidden}
+aside,footer,.row{padding:18px}h2{font-size:18px;margin:0 0 14px}
+label,small{display:block;color:#a2b4c7;margin:10px 0;line-height:1.6}
+select,input,button{background:#253344;color:inherit;border:1px solid #415369;border-radius:8px;padding:10px;font:inherit}
+select,input{width:100%}button{cursor:pointer}button:hover{border-color:#58e2c3}
+#play{background:#58e2c3;color:#102634;font-weight:bold}
+#view{height:53vh;min-height:340px;touch-action:none}canvas{display:block}
+#metrics{line-height:2;font-variant-numeric:tabular-nums}
+#metrics div{display:grid;grid-template-columns:2fr 1fr 1fr;text-align:right}
+#metrics span:first-child{text-align:left;color:#a2b4c7}b{color:#ffb766}
+hr{border:0;border-top:1px solid #344153;margin:18px 0}
+@media(max-width:850px){main{grid-template-columns:1fr}#view{height:40vh}}
+</style>
+<header><strong><em>◈</em> Robot Hub</strong> / 运动测试场 <em style="margin-left:auto">● MuJoCo · 离线仿真</em></header>
+<main><section>
+<div class="row"><em>● A 基准</em><b>● B 替代</b><small id="status">正在加载 3D 场景…</small></div>
+<div id="view"></div>
+<footer><button id="play">▶ 播放</button><button id="reset">重置</button><span id="clock"></span>
+<small>拖动旋转 · 滚轮缩放</small><button id="save" style="margin-left:auto">导出报告 ↓</button></footer>
+</section><aside><h2>测试配置</h2>
+<label>机器人与任务<select id="robot"><option value="car">轮式小车 · 直行</option><option value="arm">机械臂 · 摆动</option><option value="biped">双足 · 下蹲</option></select></label>
+<label>场地<select id="terrain"><option value="flat">平地</option><option value="ramp">10° 斜坡</option><option value="step">8 cm 台阶</option></select></label>
+<label>控制模式<select id="joint"></select></label>
+<div id="manual" hidden><output id="value"></output><input aria-label="目标值" type="range" id="target" step=".05" value="0"></div>
+<label>单轴扭矩上限 A / B（N·m）</label>
+<div style="display:flex;gap:10px"><input aria-label="基准扭矩" id="a" type="number" min=".05" max="50" step=".05" value="6"><input aria-label="替代扭矩" id="b" type="number" min=".05" max="50" step=".05" value=".8"></div>
+<hr><h2>对比报告</h2><div id="metrics"></div>
+<small>示例模型，仅改变扭矩上限。误差为全部关节全程均方根误差，结果不代表真机兼容性。</small>
+</aside></main>
+<script type="module">
+import * as T from '/three/three.module.js'
+const $=id=>document.getElementById(id)
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(40,1,.01,100)
+const renderer=new T.WebGLRenderer({antialias:true})
+const view=$('view')
+view.append(renderer.domElement)
+renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+scene.background=new T.Color(0x111c29)
+scene.add(new T.HemisphereLight(0xffffff,0xa6accb,2))
+const sun=new T.DirectionalLight(0xffffff,2.2)
+sun.position.set(3,6,4)
+scene.add(sun)
+const grid=new T.GridHelper(16,64,0x53718b,0x2a4054)
+grid.position.y=-.002
+scene.add(grid)
+new ResizeObserver(()=>{
+ camera.aspect=view.clientWidth/view.clientHeight
+ camera.updateProjectionMatrix()
+ renderer.setSize(view.clientWidth,view.clientHeight)
+}).observe(view)
+let angle=.45,pitch=.52,zoom=1
+view.onpointerdown=e=>view.setPointerCapture(e.pointerId)
+view.onpointermove=e=>{
+ if(view.hasPointerCapture(e.pointerId)){
+  angle-=e.movementX*.009
+  pitch=T.MathUtils.clamp(pitch+e.movementY*.009,.04,1.54)
+ }
+}
+view.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(e.deltaY*.001),.35,3)}
+const names={car:['左后轮','右后轮','左前轮','右前轮'],arm:['肩','肘'],biped:['右髋','右膝','右踝','左髋','左膝','左踝']}
+let results,config,groups=[],elapsed=0,running=false,version=0
+function setup(){
+ const r=$('robot').value,car=r==='car'
+ $('terrain').disabled=!car
+ if(!car)$('terrain').value='flat'
+ $('joint').replaceChildren(new Option('自动任务',-1),...names[r].map((name,i)=>new Option(name,i)))
+ $('target').min=car?-10:-1
+ $('target').max=car?10:1
+ $('target').value=car?6:.5
+ zoom=1
+ calculate()
+}
+function build(result,lane){
+ const group=new T.Group()
+ group.rotation.x=-Math.PI/2
+ group.position.z=(lane-.5)*(config.robot==='car'?2.2:1.3)
+ scene.add(group)
+ result.sizes.forEach(([x,y,z],i)=>{
+  const wheel=config.robot==='car' && i>=result.sizes.length-4
+  const track=i===1 && config.terrain!=='flat'
+  const geometry=wheel?new T.CylinderGeometry(x,x,y*2,32).rotateX(Math.PI/2):new T.BoxGeometry(x*2,y*2,z*2)
+  const color=track?0x50637a:wheel?0x354458:lane?0xffaa43:0x24cfb3
+  const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color}))
+  mesh.visible=i!==0
+  mesh.matrixAutoUpdate=false
+  mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry),new T.LineBasicMaterial({color:0x172530})))
+  group.add(mesh)
+ })
+ return group
+}
+function pause(){running=false;$('play').textContent='▶ 播放'}
+const row=(name,values)=>'<div><span>'+name+'</span><em>'+values[0]+'</em><b>'+values[1]+'</b></div>'
+async function calculate(){
+ const id=++version
+ pause()
+ elapsed=0
+ results=null
+ for(const group of groups){
+  scene.remove(group)
+  group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+ }
+ groups=[]
+ $('metrics').textContent=''
+ $('save').disabled=$('play').disabled=true
+ const robot=$('robot').value,unit=robot==='car'?'rad/s':'rad'
+ $('manual').hidden=$('joint').value==='-1'
+ $('value').textContent=$('target').value+' '+unit
+ if(['a','b'].some(k=>!$(k).value || !$(k).checkValidity())){
+  $('status').textContent='请输入 0.05–50 的扭矩，步长 0.05'
+  return
+ }
+ config={robot,terrain:$('terrain').value,joint:+$('joint').value,target:+$('target').value}
+ $('status').textContent='正在计算两组轨迹…'
+ try{
+  const runs=await Promise.all(['a','b'].map(async k=>{
+   const res=await fetch('/run?'+new URLSearchParams({...config,torque:$(k).value}))
+   if(!res.ok)throw Error(res.status)
+   return res.json()
+  }))
+  if(id!==version)return
+  results=runs
+  groups=runs.map(build)
+  const metric=(label,key)=>row(label,runs.map(r=>r.report[key]))
+  $('metrics').innerHTML=metric('误差 '+unit,'rmse')+metric('峰值 N·m','peak')+
+   (robot==='car'?metric('末端位移 m','distance'):robot==='biped'?metric('躯干末高 m','height'):'')+'<hr><small>回放数据 · '+unit+'</small><article id="live"></article>'
+  $('status').textContent='已计算 4 秒 · 25 帧/秒'
+  $('save').disabled=$('play').disabled=false
+ }catch(e){if(id===version)$('status').textContent='计算失败，请检查服务 '+e.message}
+}
+$('robot').onchange=setup
+for(const k of ['joint','terrain','a','b','target'])$(k).onchange=calculate
+$('play').onclick=()=>{
+ if(running)return pause()
+ if(elapsed>=4)elapsed=0
+ running=true
+ $('play').textContent='Ⅱ 暂停'
+}
+$('reset').onclick=()=>{pause();elapsed=0;zoom=1;angle=.45;pitch=.52}
+$('save').onclick=()=>{
+ const report={simulationOnly:true,seconds:4,...config,unit:config.robot==='car'?'rad/s':'rad',
+ runs:results.map((r,i)=>({limitNm:+$(i?'b':'a').value,...r.report}))}
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+ link.download='robot-hub-'+config.robot+'.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+let last=performance.now(),previous
+function animate(now){
+ requestAnimationFrame(animate)
+ if(running)elapsed=Math.min(4,elapsed+(now-last)/1000)
+ last=now
+ if(elapsed>=4)pause()
+ if(!results)return
+ clock.textContent=elapsed.toFixed(2)+' / 4 s'
+ const index=Math.min(99,Math.floor(elapsed*25))
+ const frames=results.map(r=>r.frames[index])
+ if(previous!==frames[0]){
+  previous=frames[0]
+  frames.forEach(([poses],i)=>poses.forEach(([x,y,z,a,b,c,d,e,f,g,h,j],k)=>{
+   const mesh=groups[i].children[k]
+   mesh.matrix.set(a,b,c,x,d,e,f,y,g,h,j,z,0,0,0,1)
+   mesh.matrixWorldNeedsUpdate=true
+  }))
+  $('clock').textContent=elapsed.toFixed(2)+' / 4 s'
+  $('live').innerHTML=names[config.robot].map((name,i)=>row(name,frames.map(f=>f[1][i].toFixed(2)))).join('')
+ }
+ const car=config.robot==='car',x=car?2:0,y=car?0:.55,d=(car?8:4)*zoom
+ camera.position.set(x+d*Math.cos(pitch)*Math.sin(angle),y+d*Math.sin(pitch),d*Math.cos(pitch)*Math.cos(angle))
+ camera.lookAt(x,y,0)
+ renderer.render(scene,camera)
+}
+setup()
+requestAnimationFrame(animate)
+</script></html>
